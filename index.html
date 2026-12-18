@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nói tiếng Việt → Tiếng Trung Phồn thể</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --surface: #131a26;
+      --surface-2: #1a2434;
+      --border: #28364d;
+      --text: #eef3fb;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --success: #22c55e;
+      --warning: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: radial-gradient(circle at top, #132036 0%, var(--bg) 55%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 920px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 22px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      font-size: 0.875rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.85rem;
+      color: var(--text);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--muted);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .pill.listening .dot {
+      background: var(--danger);
+      box-shadow: 0 0 10px rgba(239, 68, 68, 0.85);
+    }
+
+    .pill.translating .dot {
+      background: var(--warning);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.85);
+    }
+
+    .pill.ready .dot {
+      background: var(--success);
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      padding: 12px 20px;
+      font-size: 0.98rem;
+      font-weight: 600;
+      transition: background 0.18s ease, transform 0.08s ease, opacity 0.18s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    #toggleBtn {
+      background: var(--accent);
+      color: #06131f;
+      flex: 1 1 220px;
+    }
+
+    #toggleBtn:hover {
+      background: var(--accent-hover);
+    }
+
+    #toggleBtn.recording {
+      background: var(--danger);
+      color: #ffffff;
+    }
+
+    #toggleBtn.recording:hover {
+      background: var(--danger-hover);
+    }
+
+    #clearBtn {
+      background: var(--surface-2);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    #clearBtn:hover {
+      background: #233147;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    .label {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .zh-output {
+      min-height: 150px;
+      font-size: clamp(2rem, 5vw, 3.25rem);
+      line-height: 1.35;
+      font-weight: 700;
+      color: #ffffff;
+      word-break: break-word;
+    }
+
+    .zh-output.placeholder {
+      color: #475569;
+      font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+      font-weight: 500;
+    }
+
+    .vi-box {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 1.05rem;
+      line-height: 1.5;
+      color: var(--text);
+      min-height: 54px;
+    }
+
+    .interim {
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .history-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .history-zh {
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: #f8fafc;
+    }
+
+    .history-vi {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .error-banner {
+      display: none;
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.5);
+      color: #fecaca;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.92rem;
+    }
+
+    .error-banner.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div>
+        <h1>Nói tiếng Việt → Tiếng Trung Phồn thể</h1>
+        <p class="subtitle">Dịch trực tiếp qua Web Speech API (vi-VN) &amp; Google Apps Script</p>
+      </div>
+      <div class="meta-bar">
+        <div id="statusPill" class="pill ready">
+          <span class="dot"></span>
+          <span id="statusText">Sẵn sàng</span>
+        </div>
+        <div class="pill">
+          <span>Độ trễ:</span>
+          <strong id="latencyText">-- ms</strong>
+        </div>
+      </div>
+    </header>
+
+    <div id="errorBanner" class="error-banner" role="alert"></div>
+
+    <section class="controls">
+      <button id="toggleBtn" type="button">Bắt đầu ghi âm</button>
+      <button id="clearBtn" type="button">Xóa màn hình</button>
+    </section>
+
+    <section class="card">
+      <div class="label">
+        <span>Tiếng Trung Phồn thể (zh-TW)</span>
+        <span id="cacheBadge" style="color: var(--muted);"></span>
+      </div>
+      <div id="zhOutput" class="zh-output placeholder">Nhấn "Bắt đầu ghi âm" và nói tiếng Việt...</div>
+
+      <div class="vi-box">
+        <div class="label" style="margin-bottom: 6px;">
+          <span>Văn bản tiếng Việt (vi-VN)</span>
+        </div>
+        <span id="viFinal"></span>
+        <span id="viInterim" class="interim"></span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="label">
+        <span>Lịch sử dịch gần đây</span>
+        <span id="historyCount">0 câu</span>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </section>
+  </main>
+
+  <script>
+    const GAS_URL = "https://script.google.com/macros/s/AKfycbz02MKRVZ9lHc8V0Gu3uIR0w_oitf1EJMJYjVqv1vU-LzqI2pgSiqQZN40LzW0wvIchRQ/exec";
+
+    const DEBOUNCE_MS = 350;
+    const translationCache = new Map(); // Bộ nhớ đệm: normalizedText -> zhText
+
+    const toggleBtn = document.getElementById("toggleBtn");
+    const clearBtn = document.getElementById("clearBtn");
+    const statusPill = document.getElementById("statusPill");
+    const statusText = document.getElementById("statusText");
+    const latencyText = document.getElementById("latencyText");
+    const errorBanner = document.getElementById("errorBanner");
+    const zhOutput = document.getElementById("zhOutput");
+    const cacheBadge = document.getElementById("cacheBadge");
+    const viFinal = document.getElementById("viFinal");
+    const viInterim = document.getElementById("viInterim");
+    const historyList = document.getElementById("historyList");
+    const historyCount = document.getElementById("historyCount");
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    let recognition = null;
+    let isRecording = false;
+    let manualStop = false;
+    let debounceTimer = null;
+    let activeRequestId = 0;
+    let finalTranscriptBuffer = "";
+    let lastTranslatedFinal = "";
+    let historyItems = [];
+
+    function setStatus(mode, text) {
+      statusPill.className = `pill ${mode}`;
+      statusText.textContent = text;
+    }
+
+    function showError(msg) {
+      errorBanner.textContent = msg;
+      errorBanner.classList.add("show");
+    }
+
+    function clearError() {
+      errorBanner.textContent = "";
+      errorBanner.classList.remove("show");
+    }
+
+    function normalizeText(text) {
+      return text.replace(/\s+/g, " ").trim();
+    }
+
+    function renderZh(text, fromCache = false) {
+      if (!text) {
+        zhOutput.textContent = 'Nhấn "Bắt đầu ghi âm" và nói tiếng Việt...';
+        zhOutput.classList.add("placeholder");
+        cacheBadge.textContent = "";
+        return;
+      }
+      zhOutput.textContent = text;
+      zhOutput.classList.remove("placeholder");
+      cacheBadge.textContent = fromCache ? "Từ cache" : "Trực tiếp";
+    }
